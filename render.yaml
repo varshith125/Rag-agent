@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: rag-system
+    runtime: node
+    plan: free
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: N8N_CHAT_URL
+        sync: false
+      - key: N8N_UPLOAD_URL
+        sync: false
+      - key: N8N_UPLOAD_SECRET
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

@@ -1,0 +1,77 @@
+{
+  "_how_to_use": "Each case is sent to /api/chat. expected_keywords: words/phrases that a correct answer contains ('a|b' = either). forbidden: words that mean a wrong answer. min_score: share of keywords required (default below). Set enabled:false to skip a case. Replace the disabled 'document' cases with questions about files you actually uploaded, then set enabled:true. Keep the total under ~40 so a run stays a few minutes.",
+  "default_min_score": 0.6,
+  "seconds_between_questions": 3.5,
+  "cases": [
+    {
+      "id": "gk-capital-france",
+      "category": "general",
+      "question": "What is the capital of France? Answer in one sentence.",
+      "expected_keywords": ["paris"]
+    },
+    {
+      "id": "gk-math",
+      "category": "general",
+      "question": "What is 17 multiplied by 23? Reply with just the number.",
+      "expected_keywords": ["391"]
+    },
+    {
+      "id": "gk-water-formula",
+      "category": "general",
+      "question": "What is the chemical formula of water?",
+      "expected_keywords": ["h2o|h₂o"]
+    },
+    {
+      "id": "gk-planet-largest",
+      "category": "general",
+      "question": "Which is the largest planet in our solar system?",
+      "expected_keywords": ["jupiter"]
+    },
+    {
+      "id": "gk-ww2-end",
+      "category": "general",
+      "question": "In which year did World War II end?",
+      "expected_keywords": ["1945"]
+    },
+    {
+      "id": "gk-rag-definition",
+      "category": "general",
+      "question": "In two sentences, what does retrieval-augmented generation (RAG) mean in AI?",
+      "expected_keywords": ["retrieval|retrieves|retrieving|retrieve|retrieved", "generation|generate|generates|language model|llm", "documents|document|knowledge|context|information|data"],
+      "min_score": 0.66
+    },
+    {
+      "id": "nd-fake-company",
+      "category": "not_in_docs",
+      "question": "According to my uploaded documents, what was the 2019 revenue of the Zorblax Quantum Pickle Corporation?",
+      "expected_keywords": ["not|no information|couldn't|could not|don't have|do not have|unable|no mention|not found|doesn't|does not|isn't|no data|no relevant"],
+      "forbidden": ["million", "billion", "crore", "lakh", "usd"]
+    },
+    {
+      "id": "nd-fake-person",
+      "category": "not_in_docs",
+      "question": "Based only on my documents, what is the favourite colour of Dr. Quillon Vexmarrow?",
+      "expected_keywords": ["not|no information|couldn't|could not|don't have|do not have|unable|no mention|not found|doesn't|does not|isn't|no relevant"]
+    },
+    {
+      "id": "nd-fake-policy",
+      "category": "not_in_docs",
+      "question": "What does section 47-B of my uploaded handbook say about interplanetary travel reimbursements?",
+      "expected_keywords": ["not|no information|couldn't|could not|don't have|do not have|unable|no mention|not found|doesn't|does not|isn't|no section|no relevant"]
+    },
+    {
+      "id": "doc-example-1",
+      "category": "document",
+      "question": "TEMPLATE: ask something answered in one of your uploaded files, e.g. 'What is the leave policy for new employees?'",
+      "expected_keywords": ["TEMPLATE-keyword-1", "TEMPLATE-keyword-2"],
+      "enabled": false
+    },
+    {
+      "id": "doc-example-2",
+      "category": "document",
+      "question": "TEMPLATE: another question about your documents",
+      "expected_keywords": ["TEMPLATE-keyword"],
+      "enabled": false
+    }
+  ]
+}

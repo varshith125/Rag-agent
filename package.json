@@ -1,0 +1,16 @@
+{
+  "name": "rag-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Full-stack RAG document assistant: React + Express, powered by n8n, OpenAI and Supabase pgvector.",
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "install:all": "npm install --prefix server && npm install --prefix client",
+    "build": "npm install --prefix server && npm install --prefix client --include=dev && npm run build --prefix client",
+    "start": "npm start --prefix server",
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client"
+  }
+}

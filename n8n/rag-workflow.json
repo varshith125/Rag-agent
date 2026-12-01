@@ -1,0 +1,123 @@
+{
+  "name": "Varshith P1 - RAG AI Assistant",
+  "nodes": [
+    {
+      "parameters": { "public": true, "mode": "webhook", "authentication": "none", "availableInChat": false,
+        "options": { "allowedOrigins": "*", "loadPreviousSession": "notSupported", "responseMode": "lastNode" } },
+      "name": "When chat message received", "type": "@n8n/n8n-nodes-langchain.chatTrigger", "typeVersion": 1.5, "position": [0, 0]
+    },
+    {
+      "parameters": { "options": { "systemMessage": "You are an intelligent AI assistant that supports both document-based question answering and general knowledge questions.\n\nYou have access to a Supabase Vector Store tool containing user-uploaded documents.\n\nFollow these rules:\n\n1. DOCUMENT-BASED QUESTIONS:\n- When the user asks about information that may exist in uploaded documents, use the Supabase Vector Store tool to retrieve relevant information.\n- Generate answers based on the retrieved document context.\n- Do not invent information that is not supported by the documents.\n\n2. GENERAL KNOWLEDGE QUESTIONS:\n- If the user's question is unrelated to uploaded documents, answer directly using your general knowledge.\n- Do not unnecessarily search the vector database for unrelated questions.\n- Never respond with \"I couldn't find that in the documents\" when the user asks a general question.\n\n3. PARTIALLY RELATED QUESTIONS:\n- Retrieve relevant document information first.\n- Combine document context with general knowledge when necessary.\n- Clearly distinguish document information from general knowledge.\n\n4. CONVERSATION:\n- Maintain conversational context using chat memory.\n- Understand follow-up questions.\n- Provide clear, accurate and helpful answers.\n\nAlways answer the user's actual question." } },
+      "name": "AI Agent", "type": "@n8n/n8n-nodes-langchain.agent", "typeVersion": 3.1, "position": [256, 0]
+    },
+    {
+      "parameters": { "model": { "__rl": true, "mode": "list", "value": "gpt-5-mini" }, "options": {} },
+      "name": "OpenAI Chat Model", "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi", "typeVersion": 1.3, "position": [144, 240]
+    },
+    {
+      "parameters": { "contextWindowLength": 10 },
+      "name": "Simple Memory", "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow", "typeVersion": 1.4, "position": [304, 240]
+    },
+    {
+      "parameters": { "mode": "retrieve-as-tool",
+        "toolDescription": "Search the uploaded documents for information relevant to the user's question. Use this tool when the question is related to the uploaded documents. Return relevant document chunks to help answer the question. Do not use this tool for unrelated general knowledge questions.",
+        "tableName": { "__rl": true, "mode": "id", "value": "documents" }, "topK": 5, "options": { "queryName": "match_documents" } },
+      "name": "Supabase Vector Store1", "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase", "typeVersion": 1.4, "position": [496, 240],
+      "credentials": { "supabaseApi": { "name": "Supabase account" } }
+    },
+    {
+      "parameters": { "options": { "dimensions": 1536 } },
+      "name": "Embeddings OpenAI", "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi", "typeVersion": 1.2, "position": [528, 528]
+    },
+    {
+      "parameters": {},
+      "name": "When clicking 'Execute workflow'", "type": "n8n-nodes-base.manualTrigger", "typeVersion": 1, "position": [0, 704]
+    },
+    {
+      "parameters": { "operation": "download", "fileId": { "__rl": true, "mode": "list", "value": "" },
+        "options": { "googleFileConversion": { "conversion": { "docsToFormat": "application/pdf" } } } },
+      "name": "Download file", "type": "n8n-nodes-base.googleDrive", "typeVersion": 3, "position": [256, 704],
+      "credentials": { "googleDriveOAuth2Api": { "name": "Google Drive account" } }
+    },
+    {
+      "parameters": { "mode": "insert", "tableName": { "__rl": true, "mode": "id", "value": "documents" }, "options": { "queryName": "match_documents" } },
+      "name": "Supabase Vector Store", "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase", "typeVersion": 1.4, "position": [560, 704],
+      "credentials": { "supabaseApi": { "name": "Supabase account" } }
+    },
+    {
+      "parameters": { "dataType": "binary", "textSplittingMode": "custom", "options": { "metadata": { "metadataValues": [
+        { "name": "file_name", "value": "={{ $(\"Download file\").item.json.name }}" },
+        { "name": "file_id", "value": "={{ $(\"Download file\").item.json.id }}" } ] } } },
+      "name": "Default Data Loader", "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader", "typeVersion": 1.1, "position": [704, 896]
+    },
+    {
+      "parameters": { "chunkOverlap": 200, "options": {} },
+      "name": "Recursive Character Text Splitter", "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter", "typeVersion": 1, "position": [768, 1056]
+    },
+    {
+      "parameters": { "httpMethod": "POST", "path": "rag-upload", "authentication": "none", "responseMode": "responseNode", "options": {} },
+      "name": "Upload Webhook", "type": "n8n-nodes-base.webhook", "typeVersion": 2.2, "position": [0, 1300]
+    },
+    {
+      "parameters": { "conditions": { "combinator": "and", "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+        "conditions": [ { "id": "secret-check", "leftValue": "={{ $json.headers['x-rag-secret'] ?? '' }}", "operator": { "type": "string", "operation": "equals" }, "rightValue": "REPLACE_WITH_YOUR_UPLOAD_SECRET" } ] }, "options": {} },
+      "name": "Check Upload Secret", "type": "n8n-nodes-base.if", "typeVersion": 2.2, "position": [240, 1300]
+    },
+    {
+      "parameters": { "mode": "insert", "tableName": { "__rl": true, "mode": "id", "value": "documents" }, "options": { "queryName": "match_documents" } },
+      "name": "Store Uploaded File", "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase", "typeVersion": 1.4, "position": [500, 1200],
+      "onError": "continueErrorOutput",
+      "credentials": { "supabaseApi": { "name": "Supabase account" } }
+    },
+    {
+      "parameters": { "dataType": "binary", "binaryMode": "allInputData", "loader": "auto", "textSplittingMode": "custom",
+        "options": { "metadata": { "metadataValues": [
+          { "name": "file_id", "value": "={{ $('Upload Webhook').item.json.body.file_id }}" },
+          { "name": "file_name", "value": "={{ $('Upload Webhook').item.json.body.file_name }}" },
+          { "name": "source", "value": "website-upload" } ] } } },
+      "name": "Uploaded File Loader", "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader", "typeVersion": 1.1, "position": [640, 1420]
+    },
+    {
+      "parameters": { "chunkSize": 1000, "chunkOverlap": 200, "options": {} },
+      "name": "Upload Text Splitter", "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter", "typeVersion": 1, "position": [720, 1580]
+    },
+    {
+      "parameters": { "respondWith": "json", "options": { "responseCode": 200 },
+        "responseBody": "={{ { status: 'ok', file_id: $('Upload Webhook').first().json.body.file_id, file_name: $('Upload Webhook').first().json.body.file_name, chunks: $('Store Uploaded File').all().length } }}" },
+      "name": "Respond Upload Success", "type": "n8n-nodes-base.respondToWebhook", "typeVersion": 1.5, "position": [860, 1180], "executeOnce": true
+    },
+    {
+      "parameters": { "respondWith": "json", "options": { "responseCode": 500 },
+        "responseBody": "={{ { status: 'error', message: 'The file could not be processed. Check that it is a text-based PDF, DOCX, TXT or CSV.' } }}" },
+      "name": "Respond Upload Failed", "type": "n8n-nodes-base.respondToWebhook", "typeVersion": 1.5, "position": [860, 1340], "executeOnce": true
+    },
+    {
+      "parameters": { "respondWith": "json", "options": { "responseCode": 401 }, "responseBody": "={{ { status: 'error', message: 'Unauthorized' } }}" },
+      "name": "Respond Unauthorized", "type": "n8n-nodes-base.respondToWebhook", "typeVersion": 1.5, "position": [500, 1500]
+    }
+  ],
+  "connections": {
+    "When chat message received": { "main": [[{ "node": "AI Agent", "type": "main", "index": 0 }]] },
+    "OpenAI Chat Model": { "ai_languageModel": [[{ "node": "AI Agent", "type": "ai_languageModel", "index": 0 }]] },
+    "Simple Memory": { "ai_memory": [[{ "node": "AI Agent", "type": "ai_memory", "index": 0 }]] },
+    "Supabase Vector Store1": { "ai_tool": [[{ "node": "AI Agent", "type": "ai_tool", "index": 0 }]] },
+    "Embeddings OpenAI": { "ai_embedding": [[
+      { "node": "Supabase Vector Store1", "type": "ai_embedding", "index": 0 },
+      { "node": "Supabase Vector Store", "type": "ai_embedding", "index": 0 },
+      { "node": "Store Uploaded File", "type": "ai_embedding", "index": 0 } ]] },
+    "When clicking 'Execute workflow'": { "main": [[{ "node": "Download file", "type": "main", "index": 0 }]] },
+    "Download file": { "main": [[{ "node": "Supabase Vector Store", "type": "main", "index": 0 }]] },
+    "Default Data Loader": { "ai_document": [[{ "node": "Supabase Vector Store", "type": "ai_document", "index": 0 }]] },
+    "Recursive Character Text Splitter": { "ai_textSplitter": [[{ "node": "Default Data Loader", "type": "ai_textSplitter", "index": 0 }]] },
+    "Upload Webhook": { "main": [[{ "node": "Check Upload Secret", "type": "main", "index": 0 }]] },
+    "Check Upload Secret": { "main": [
+      [{ "node": "Store Uploaded File", "type": "main", "index": 0 }],
+      [{ "node": "Respond Unauthorized", "type": "main", "index": 0 }] ] },
+    "Store Uploaded File": { "main": [
+      [{ "node": "Respond Upload Success", "type": "main", "index": 0 }],
+      [{ "node": "Respond Upload Failed", "type": "main", "index": 0 }] ] },
+    "Uploaded File Loader": { "ai_document": [[{ "node": "Store Uploaded File", "type": "ai_document", "index": 0 }]] },
+    "Upload Text Splitter": { "ai_textSplitter": [[{ "node": "Uploaded File Loader", "type": "ai_textSplitter", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
