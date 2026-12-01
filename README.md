@@ -70,6 +70,13 @@ To try the production build locally: `npm run build && npm start`, then open htt
 
 The free Render plan sleeps after 15 minutes without traffic; the first request after that takes about 30 seconds.
 
+### Or: Vercel
+1. On vercel.com, **Add New > Project** and import the repository. Leave Root Directory as `./` and the build settings empty: `vercel.json` sets them.
+2. Under **Environment Variables**, add `N8N_CHAT_URL`, `N8N_UPLOAD_URL`, `N8N_UPLOAD_SECRET`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `ADMIN_PASSWORD`.
+3. Click **Deploy**, then check `https://your-app.vercel.app/api/health`.
+
+On Vercel the API runs as a serverless function (`api/index.js`). Vercel rejects requests over 4.5 MB, so uploads are limited to 4 MB there.
+
 Any Node host works the same way (Railway, Fly.io, a VPS): build command `npm run build`, start command `npm start`, same environment variables.
 
 ## API

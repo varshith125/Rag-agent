@@ -50,7 +50,12 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: "Something went wrong on the server." });
 });
 
-app.listen(config.port, () => {
-  console.log(`RAG server listening on http://localhost:${config.port}`);
-  if (missingConfig.length) console.warn("Missing environment variables:", missingConfig.join(", "));
-});
+// On Vercel the app runs as a serverless function (see api/index.js), so it must not listen on a port.
+if (!process.env.VERCEL) {
+  app.listen(config.port, () => {
+    console.log(`RAG server listening on http://localhost:${config.port}`);
+    if (missingConfig.length) console.warn("Missing environment variables:", missingConfig.join(", "));
+  });
+}
+
+export default app;

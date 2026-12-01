@@ -4,6 +4,7 @@ import { api } from "../api.js";
 
 const ACCEPT = ".pdf,.docx,.txt,.md,.csv";
 const EXT = /\.(pdf|docx|txt|md|csv)$/i;
+const MAX_MB = Number(import.meta.env.VITE_MAX_UPLOAD_MB) || 20;
 const fmtSize = (b) => (b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 
 export default function UploadPanel({ onUploaded }) {
@@ -15,13 +16,17 @@ export default function UploadPanel({ onUploaded }) {
   const patch = (id, data) => setQueue((list) => list.map((q) => (q.id === id ? { ...q, ...data } : q)));
 
   const addFiles = async (fileList) => {
-    const items = [...fileList].map((file) => ({
-      id: `${file.name}-${file.size}-${Math.random().toString(36).slice(2, 7)}`,
-      file,
-      state: EXT.test(file.name) ? "waiting" : "error",
-      progress: 0,
-      message: EXT.test(file.name) ? "" : "Only PDF, DOCX, TXT, MD and CSV files are supported.",
-    }));
+    const items = [...fileList].map((file) => {
+      const problem = !EXT.test(file.name) ? "Only PDF, DOCX, TXT, MD and CSV files are supported."
+        : file.size > MAX_MB * 1048576 ? `Files can be up to ${MAX_MB} MB.` : "";
+      return {
+        id: `${file.name}-${file.size}-${Math.random().toString(36).slice(2, 7)}`,
+        file,
+        state: problem ? "error" : "waiting",
+        progress: 0,
+        message: problem,
+      };
+    });
     setQueue((list) => [...items, ...list.filter((q) => q.state !== "done" && q.state !== "error")]);
 
     for (const item of items.filter((i) => i.state === "waiting")) {
@@ -48,7 +53,7 @@ export default function UploadPanel({ onUploaded }) {
       >
         <UploadCloud size={26} strokeWidth={1.6} className="drop-icon" />
         <p><b>Drop files here</b> or choose them from your computer</p>
-        <p className="muted small">PDF, DOCX, TXT, MD or CSV, up to 20 MB each. Text-based PDFs only; scanned pages can't be read.</p>
+        <p className="muted small">PDF, DOCX, TXT, MD or CSV, up to {MAX_MB} MB each. Text-based PDFs only; scanned pages can't be read.</p>
         <button className="btn" onClick={() => inputRef.current?.click()} disabled={running}>Choose files</button>
         <input
           ref={inputRef}

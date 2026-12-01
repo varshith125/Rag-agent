@@ -2,6 +2,7 @@
   "name": "rag-system",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Full-stack RAG document assistant: React + Express, powered by n8n, OpenAI and Supabase pgvector.",
   "engines": {
     "node": ">=18.17"

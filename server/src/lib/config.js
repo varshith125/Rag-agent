@@ -17,7 +17,8 @@ export const config = {
   supabaseUrl: (process.env.SUPABASE_URL || "").replace(/\/+$/, "").replace(/\/rest\/v1$/, ""),
   supabaseKey: process.env.SUPABASE_SERVICE_KEY,
   adminPassword: process.env.ADMIN_PASSWORD,
-  maxUploadMb: Number(process.env.MAX_UPLOAD_MB) || 20,
+  // Vercel rejects function requests over 4.5 MB, so uploads default to 4 MB there.
+  maxUploadMb: Number(process.env.MAX_UPLOAD_MB) || (process.env.VERCEL ? 4 : 20),
 };
 
 export const missingConfig = required.filter((key) => !process.env[key]);
