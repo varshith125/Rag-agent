@@ -77,6 +77,20 @@ The free Render plan sleeps after 15 minutes without traffic; the first request 
 
 On Vercel the API runs as a serverless function (`api/index.js`). Vercel rejects requests over 4.5 MB, so uploads are limited to 4 MB there.
 
+### Or: your own server (AWS EC2, alongside other apps)
+Uses PM2 to keep the app running and nginx to route a subdomain to it. Needs Node.js 18.17+.
+
+```bash
+git clone https://github.com/varshith125/Rag-agent.git ~/rag-agent && cd ~/rag-agent
+nano server/.env                  # paste your values; set PORT to a free port, e.g. 8081
+npm run build
+sudo npm install -g pm2           # skip if PM2 is already installed
+pm2 start ecosystem.config.cjs && pm2 save
+curl http://localhost:8081/api/health
+```
+
+Then either open the port in the EC2 security group (`http://<server-ip>:8081`), or set up a subdomain with `deploy/nginx-rag-agent.conf` (instructions inside). To update later: `git pull && npm run build && pm2 restart rag-agent`.
+
 Any Node host works the same way (Railway, Fly.io, a VPS): build command `npm run build`, start command `npm start`, same environment variables.
 
 ## API
